@@ -65,11 +65,13 @@ footer{text-align:center;color:#5e6988;font-size:11px;margin-top:55px}
 
 <div class="modal-back" id="passModal"><div class="modal"><h3>Đổi mật khẩu admin</h3><p>Nhập mật khẩu hiện tại và mật khẩu mới (tối thiểu 6 ký tự).</p><input id="oldPass" type="password" placeholder="Mật khẩu hiện tại"><input id="newPass" type="password" placeholder="Mật khẩu mới"><input id="confirmPass" type="password" placeholder="Nhập lại mật khẩu mới"><button class="submit" id="passBtn" onclick="changePassword()">LƯU MẬT KHẨU MỚI</button><button class="secondary" style="width:100%;margin-top:9px" onclick="closeModal('passModal')">Đóng</button></div></div>
 
+<div class="modal-back" id="imgModal" onclick="closeModal('imgModal')" style="cursor:zoom-out"><img id="fullImg" alt="" style="max-width:95vw;max-height:95vh;object-fit:contain;border-radius:12px;box-shadow:0 25px 80px #000b"></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
 /* ===== CẤU HÌNH: dán URL Web App sau khi deploy Apps Script ===== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzmOhJJpLOwC2H9p3cwqo48ozpU938-xhT7zLl_lhuB_r9-jp8biJdgpPFmd90l7LLv/exec';
+const API_URL = 'PASTE_APPS_SCRIPT_WEB_APP_URL_HERE';
 
 let selectedFiles = [];   // [{file, url}] — danh sách ảnh đang chờ gửi
 let adminUnlocked = false, adminPass = '';
@@ -236,7 +238,7 @@ async function loadGallery() {
     const { items } = await api('list');
     $('galleryCount').textContent = items.length + ' vật phẩm';
     $('galleryGrid').innerHTML = items.length
-      ? items.map(x => `<div class="item"><img src="${x.imageUrl}" alt="" loading="lazy"><div class="item-name">#${x.seq}</div></div>`).join('')
+      ? items.map(x => `<div class="item"><img src="${x.imageUrl}" alt="" loading="lazy" style="cursor:zoom-in" onclick="openImage('${x.fullUrl}')"><div class="item-name">#${x.seq}</div></div>`).join('')
       : '<div class="empty">Kho hiện chưa có vật phẩm đang bán.</div>';
   } catch (e) {
     $('galleryGrid').innerHTML = '<div class="empty">Không tải được kho. Vui lòng thử lại sau.</div>';
@@ -268,6 +270,12 @@ async function toggleStatus(id, current) {
   } catch (e) {
     toast(errMsg(e));
   }
+}
+
+/* Mở ảnh ở kích thước đầy đủ (ảnh gốc đã chuẩn hóa 720 × 1280 khi tải lên) */
+function openImage(src) {
+  $('fullImg').src = src;
+  openModal('imgModal');
 }
 
 async function deleteItem(id) {
