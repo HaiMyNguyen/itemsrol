@@ -238,7 +238,7 @@ async function loadGallery() {
     const { items } = await api('list');
     $('galleryCount').textContent = items.length + ' vật phẩm';
     $('galleryGrid').innerHTML = items.length
-      ? items.map(x => `<div class="item"><img src="${x.imageUrl}" alt="" loading="lazy" style="cursor:zoom-in" onclick="openImage('${x.fullUrl}')"><div class="item-name">#${x.seq}</div></div>`).join('')
+      ? items.map(x => `<div class="item"><img src="${x.imageUrl}" alt="" loading="lazy" style="cursor:zoom-in" onclick="openImage('${x.imageUrl}')"><div class="item-name">#${x.seq}</div></div>`).join('')
       : '<div class="empty">Kho hiện chưa có vật phẩm đang bán.</div>';
   } catch (e) {
     $('galleryGrid').innerHTML = '<div class="empty">Không tải được kho. Vui lòng thử lại sau.</div>';
