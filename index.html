@@ -255,7 +255,7 @@ async function loadAdmin() {
 function renderAdminItems(list) {
   $('adminCount').textContent = list.length + ' vật phẩm';
   $('adminGrid').innerHTML = list.length
-    ? list.map(x => `<div class="admin-item"><img src="${x.imageUrl}" alt=""><div class="item-name"><b>${escapeHtml(x.name || 'Không rõ tên')}</b><br><span style="color:#7582a3;font-size:10px">Mã: ${escapeHtml(x.code)}</span></div><div class="status ${x.status === 'sold' ? 'sold' : ''}">${x.status === 'sold' ? 'ĐÃ BÁN' : 'CHƯA BÁN'}</div><button onclick="toggleStatus('${escapeHtml(x.id)}','${x.status}')">${x.status === 'sold' ? 'Đánh dấu chưa bán' : 'Đánh dấu đã bán'}</button></div>`).join('')
+    ? list.map(x => `<div class="admin-item"><img src="${x.imageUrl}" alt=""><div class="item-name"><b>${escapeHtml(x.name || 'Không rõ tên')}</b><br><span style="color:#7582a3;font-size:10px">#${x.seq}</span></div><div class="status ${x.status === 'sold' ? 'sold' : ''}">${x.status === 'sold' ? 'ĐÃ BÁN' : 'CHƯA BÁN'}</div><button onclick="toggleStatus('${escapeHtml(x.id)}','${x.status}')">${x.status === 'sold' ? 'Đánh dấu chưa bán' : 'Đánh dấu đã bán'}</button></div>`).join('')
     : '<div class="empty">Chưa có vật phẩm nào.</div>';
 }
 
