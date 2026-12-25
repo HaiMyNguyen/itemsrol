@@ -32,7 +32,7 @@ footer{text-align:center;color:#5e6988;font-size:11px;margin-top:55px}
 </style></head>
 <body>
 <header class="topbar">
- <div class="brand"><span class="brandmark">✦</span><span>VAULT <span style="color:#8fcfff">MARKET</span></span></div>
+ <div class="brand"><span class="brandmark">✦</span><span>ONLYFUN GUILD <span style="color:#8fcfff">MARKET</span></span></div>
  <nav class="nav"><button id="navSend" class="active" onclick="showPage('send')">Gửi vật phẩm</button><button id="navGallery" onclick="showPage('gallery')">Kho đang bán</button><a href="nangcapvatpham.html">Nâng cấp</a><a href="https://rolchaos.netlify.app/" target="_blank" rel="noopener">Chaos Studio</a><button id="navAdmin" onclick="showPage('admin')">Admin</button></nav>
 </header>
 <main>
@@ -59,7 +59,7 @@ footer{text-align:center;color:#5e6988;font-size:11px;margin-top:55px}
  <div class="adminbar"><button class="secondary" onclick="showPage('gallery')">← Xem kho công khai</button><button class="secondary" onclick="openModal('passModal')">🔒 Đổi mật khẩu</button></div>
  <div class="admin-list" id="adminGrid"></div>
 </section>
-<footer>VAULT MARKET · ITEM EXCHANGE</footer>
+<footer>ONLYFUN GUILD MARKET · SELL ITEM</footer>
 </main>
 
 <div class="modal-back" id="loginModal"><div class="modal"><h3>Đăng nhập quản trị</h3><p>Nhập mật khẩu quản trị để tiếp tục.</p><input id="adminPass" type="password" placeholder="Mật khẩu admin" onkeydown="if(event.key==='Enter')login()"><button class="submit" onclick="login()">ĐĂNG NHẬP</button><button class="secondary" style="width:100%;margin-top:9px" onclick="closeModal('loginModal')">Đóng</button></div></div>
