@@ -10,7 +10,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradi
 body:after{content:"";position:fixed;inset:0;z-index:-1;opacity:.14;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 85%)}
 button,input{font:inherit}button{cursor:pointer}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;max-width:1240px;margin:auto;padding:0 28px;border-bottom:1px solid rgba(255,255,255,.07)}
 .brand{display:flex;gap:11px;align-items:center;font-weight:800;letter-spacing:.12em;font-size:14px}.brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#9b6bff,#29c6ed);display:grid;place-items:center;box-shadow:0 0 28px #8058e866;font-size:17px}
-.nav{display:flex;gap:8px}.nav button{background:transparent;border:1px solid transparent;color:#aeb7d1;padding:10px 15px;border-radius:11px}.nav button.active,.nav button:hover{color:white;background:#ffffff0c;border-color:#ffffff16}
+.nav{display:flex;gap:8px}.nav button,.nav a{background:transparent;border:1px solid transparent;color:#aeb7d1;padding:10px 15px;border-radius:11px;text-decoration:none;display:inline-flex;align-items:center}.nav button.active,.nav button:hover,.nav a:hover{color:white;background:#ffffff0c;border-color:#ffffff16}
 main{max-width:1120px;margin:0 auto;padding:62px 24px 80px}.hero{text-align:center;margin:0 auto 34px;max-width:760px}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #9b7cff45;background:#9b7cff12;color:#c6b6ff;border-radius:99px;padding:7px 13px;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}.pulse{width:6px;height:6px;background:#9b7cff;border-radius:50%;box-shadow:0 0 12px #a78bfa}
 h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.045em;margin:20px 0 13px;font-weight:850}.gradient{background:linear-gradient(95deg,#fff 10%,#c9b8ff 48%,#72dfff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}.subtitle{color:#a8b1ce;line-height:1.7;font-size:15px;margin:0}
 .upload-card{max-width:690px;margin:0 auto;padding:26px;border-radius:25px;border:1px solid #a9a5ff38;background:linear-gradient(145deg,rgba(31,34,67,.84),rgba(11,18,37,.88));box-shadow:0 25px 90px #0008,0 0 60px #7856e51c,inset 0 1px #ffffff12;backdrop-filter:blur(22px);position:relative;overflow:hidden}
@@ -25,14 +25,15 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.045em;margin
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:12px}.item{min-width:0}.item img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;border-radius:11px;border:1px solid #ffffff17;background:#141a2c}.item-name{font-size:12px;color:#e4e9fa;text-align:center;margin-top:7px;overflow-wrap:anywhere}
 .empty{grid-column:1/-1;text-align:center;padding:65px 20px;color:#8792b1;border:1px dashed #ffffff20;border-radius:16px}
 .adminbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.admin-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:14px}.admin-item{border:1px solid var(--line);background:#ffffff08;border-radius:13px;padding:8px}.admin-item img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px}.admin-item .item-name{text-align:left}.admin-item button{width:100%;margin-top:8px;padding:8px;border-radius:8px;border:1px solid #ffffff20;background:#ffffff0c;color:#dfe6ff;font-size:11px}.status{font-size:10px;color:#69e6c7;margin-top:5px}.status.sold{color:#ff9aaf}.admin-item button.danger{color:#ff9aaf;border-color:#ff9aaf44}
-.modal-back{display:none;position:fixed;inset:0;background:#02040bc9;z-index:10;align-items:center;justify-content:center;padding:20px}.modal{width:min(390px,100%);padding:25px;border:1px solid #ffffff24;border-radius:18px;background:#11182c;box-shadow:0 25px 80px #000b}.modal h3{margin:0 0 7px}.modal p{color:#9ca8c7;font-size:13px}.modal input{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff25;background:#080d1b;color:white;margin:8px 0}.modal .submit{margin-top:8px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#15243a;border:1px solid #55d8bd66;color:#d9fff6;padding:12px 18px;border-radius:12px;font-size:13px;transition:.25s;z-index:20;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-back{display:none;position:fixed;inset:0;background:#02040bc9;z-index:10;align-items:center;justify-content:center;padding:20px}.modal{width:min(390px,100%);padding:25px;border:1px solid #ffffff24;border-radius:18px;background:#11182c;box-shadow:0 25px 80px #000b}.modal h3{margin:0 0 7px}.modal p{color:#9ca8c7;font-size:13px}.modal input{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff25;background:#080d1b;color:white;margin:8px 0}.modal .submit{margin-top:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#15243a;border:1px solid #55d8bd66;color:#d9fff6;padding:12px 18px;border-radius:12px;font-size:13px;transition:.25s;z-index:20;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;color:#5e6988;font-size:11px;margin-top:55px}
-@media(max-width:600px){.topbar{height:66px;padding:0 16px}.brand{font-size:12px}.nav button{padding:8px 9px;font-size:11px}main{padding:43px 15px 60px}.hero{margin-bottom:25px}h1{font-size:38px}.subtitle{font-size:13px}.upload-card{padding:18px;border-radius:20px}.dropzone{min-height:190px}.gallery-head{align-items:start;flex-direction:column}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.item img{border-radius:8px}.item-name{font-size:10px;margin-top:5px}.admin-list{grid-template-columns:repeat(2,minmax(0,1fr))}.previews{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.topbar{height:66px;padding:0 16px}.brand{font-size:12px}.nav{gap:4px}.nav button,.nav a{padding:8px 9px;font-size:11px}main{padding:43px 15px 60px}.hero{margin-bottom:25px}h1{font-size:38px}.subtitle{font-size:13px}.upload-card{padding:18px;border-radius:20px}.dropzone{min-height:190px}.gallery-head{align-items:start;flex-direction:column}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.item img{border-radius:8px}.item-name{font-size:10px;margin-top:5px}.admin-list{grid-template-columns:repeat(2,minmax(0,1fr))}.previews{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body>
 <header class="topbar">
  <div class="brand"><span class="brandmark">✦</span><span>VAULT <span style="color:#8fcfff">MARKET</span></span></div>
- <nav class="nav"><button id="navSend" class="active" onclick="showPage('send')">Gửi vật phẩm</button><button id="navGallery" onclick="showPage('gallery')">Kho đang bán</button><button id="navAdmin" onclick="showPage('admin')">Admin</button></nav>
+ <nav class="nav"><button id="navSend" class="active" onclick="showPage('send')">Gửi vật phẩm</button><button id="navGallery" onclick="showPage('gallery')">Kho đang bán</button><a href="nangcapvatpham.html">Nâng cấp</a><a href="https://rolchaos.netlify.app/" target="_blank" rel="noopener">Chaos Studio</a><button id="navAdmin" onclick="showPage('admin')">Admin</button></nav>
 </header>
 <main>
 <section id="send" class="page active">
@@ -71,7 +72,7 @@ footer{text-align:center;color:#5e6988;font-size:11px;margin-top:55px}
 
 <script>
 /* ===== CẤU HÌNH: dán URL Web App sau khi deploy Apps Script ===== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzmOhJJpLOwC2H9p3cwqo48ozpU938-xhT7zLl_lhuB_r9-jp8biJdgpPFmd90l7LLv/exec';
+const API_URL = 'ttps://script.google.com/macros/s/AKfycbzmOhJJpLOwC2H9p3cwqo48ozpU938-xhT7zLl_lhuB_r9-jp8biJdgpPFmd90l7LLv/exec';
 
 let selectedFiles = [];   // [{file, url}] — danh sách ảnh đang chờ gửi
 let adminUnlocked = false, adminPass = '';
@@ -110,6 +111,12 @@ function showPage(name) {
 
 function openModal(id) { $(id).style.display = 'flex'; }
 function closeModal(id) { $(id).style.display = 'none'; }
+
+/* Mở ảnh ở kích thước đầy đủ (ảnh gốc đã chuẩn hóa 720 × 1280 khi tải lên) */
+function openImage(src) {
+  $('fullImg').src = src;
+  openModal('imgModal');
+}
 
 async function login() {
   const pw = $('adminPass').value;
@@ -270,12 +277,6 @@ async function toggleStatus(id, current) {
   } catch (e) {
     toast(errMsg(e));
   }
-}
-
-/* Mở ảnh ở kích thước đầy đủ (ảnh gốc đã chuẩn hóa 720 × 1280 khi tải lên) */
-function openImage(src) {
-  $('fullImg').src = src;
-  openModal('imgModal');
 }
 
 async function deleteItem(id) {
