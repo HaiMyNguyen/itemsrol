@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>RoL · Đề xuất nâng cấp</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1220;--card:#142033;--line:#2a3b52;--muted:#a7b6c9;--txt:#eff5fc;--blue:#78b5ff;--green:#80e0b0;--amber:#ffd18a;--red:#ff9999}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:auto;padding:18px 14px 28px}.eyebrow{font-size:10px;letter-spacing:.13em;color:var(--blue);font-weight:800;text-transform:uppercase}
+h1{font-size:28px;margin:5px 0}.hint{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:12px}
+h2{font-size:15px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+select{width:100%;height:46px;border:1px solid #40536d;border-radius:11px;background:#0d1727;color:var(--txt);padding:0 10px;font-size:16px}
+.toggle{display:flex;justify-content:space-between;align-items:center;background:#0d1727;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:10px}.toggle strong{font-size:14px}
+.switch{width:45px;height:25px;position:relative}.switch input{opacity:0;width:0;height:0}.track{position:absolute;inset:0;background:#59677a;border-radius:20px}.track:before{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.switch input:checked+.track{background:#25805b}.switch input:checked+.track:before{transform:translateX(20px)}
+button{width:100%;height:48px;border:0;border-radius:12px;background:#2766a8;color:white;font-size:15px;font-weight:800;margin-top:12px}
+.result{display:none}.result.show{display:block}.hero{background:#0d1727;border:1px solid var(--line);border-radius:13px;text-align:center;padding:16px 10px}
+.hero small{color:var(--muted)}.big{font-size:43px;font-weight:900;line-height:1.15}.status{font-size:11px;font-weight:800;display:inline-block;padding:5px 9px;border-radius:20px;margin-top:7px}.green{color:var(--green);background:#143b2e}.yellow{color:var(--amber);background:#49391f}.red{color:var(--red);background:#49252c}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px;background:#0d1727}.itemhead{display:flex;justify-content:space-between;gap:10px;align-items:center}.step{font-weight:800}.pct{font-size:20px;font-weight:900;color:var(--green)}.materials{font-size:13px;margin-top:7px}.muted{color:var(--muted)}.reason{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.55}.reason b{color:var(--txt)}
+.note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:12px}
+@media(max-width:360px){main{padding:13px 10px}.card{padding:12px}.big{font-size:38px}}
+</style></head><body><main>
+<header><div class="eyebrow">Realm of Legends · Theo hướng dẫn nhà phát hành</div><h1>Đề xuất nâng cấp</h1><div class="hint">Chọn cấp đồ hiện tại và cấp muốn đạt. Công cụ tự chọn Jewel đúng công thức.</div></header>
+<section class="card">
+<h2>Thiết lập</h2>
+<div class="grid"><div><label for="from">Cấp hiện tại</label><select id="from"></select></div><div><label for="to">Cấp mục tiêu</label><select id="to"></select></div></div>
+<div class="toggle"><strong>Vật phẩm có Luck</strong><label class="switch"><input id="luck" type="checkbox"><span class="track"></span></label></div>
+<button id="go">Đề xuất phương án nâng cấp</button>
+</section>
+<section class="card result show" id="result" aria-live="polite">
+<h2>Kết quả đề xuất</h2>
+<div class="hero"><small id="summaryLabel">Tỷ lệ thành công toàn lộ trình</small><div class="big" id="total">—</div><span id="badge" class="status green">—</span></div>
+<div id="steps"></div>
+<div class="note" id="foot"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const data=[
+ {a:0,b:1,j:"1 Jewel of Bless",p:1,fail:"Không có xác suất thất bại theo tỷ lệ nhà phát hành công bố: Bless đạt 100% từ +0 đến +6.",why:"Bless được nhà phát hành công bố 100% cho các lần nâng từ +0 đến +6."},
+ {a:1,b:1,j:"1 Jewel of Bless",p:1,fail:"Không có xác suất thất bại theo tỷ lệ nhà phát hành công bố: Bless đạt 100% từ +0 đến +6.",why:"Bless được nhà phát hành công bố 100% cho các lần nâng từ +0 đến +6."},
+ {a:2,b:1,j:"1 Jewel of Bless",p:1,fail:"Không có xác suất thất bại theo tỷ lệ nhà phát hành công bố: Bless đạt 100% từ +0 đến +6.",why:"Bless được nhà phát hành công bố 100% cho các lần nâng từ +0 đến +6."},
+ {a:3,b:1,j:"1 Jewel of Bless",p:1,fail:"Không có xác suất thất bại theo tỷ lệ nhà phát hành công bố: Bless đạt 100% từ +0 đến +6.",why:"Bless được nhà phát hành công bố 100% cho các lần nâng từ +0 đến +6."},
+ {a:4,b:1,j:"1 Jewel of Bless",p:1,fail:"Không có xác suất thất bại theo tỷ lệ nhà phát hành công bố: Bless đạt 100% từ +0 đến +6.",why:"Bless được nhà phát hành công bố 100% cho các lần nâng từ +0 đến +6."},
+ {a:5,b:1,j:"1 Jewel of Bless",p:1,fail:"Không có xác suất thất bại theo tỷ lệ nhà phát hành công bố: Bless đạt 100% từ +0 đến +6.",why:"Bless được nhà phát hành công bố 100% cho các lần nâng từ +0 đến +6."},
+ {a:6,b:1,j:"1 Jewel of Soul",p:.5,luck:.75,fail:"Hướng dẫn nhà phát hành công bố tỷ lệ Soul, nhưng không nêu rõ hậu quả riêng khi Soul thất bại. Công cụ không tự kết luận đồ tụt cấp hay biến mất.",why:"Jewel of Soul có tỷ lệ cơ bản 50%; Luck cộng thêm 25 điểm phần trăm, thành 75%."},
+ {a:7,b:1,j:"1 Jewel of Soul",p:.5,luck:.75,fail:"Hướng dẫn nhà phát hành công bố tỷ lệ Soul, nhưng không nêu rõ hậu quả riêng khi Soul thất bại. Công cụ không tự kết luận đồ tụt cấp hay biến mất.",why:"Jewel of Soul có tỷ lệ cơ bản 50%; Luck cộng thêm 25 điểm phần trăm, thành 75%."},
+ {a:8,b:1,j:"1 Jewel of Soul",p:.5,luck:.75,fail:"Hướng dẫn nhà phát hành công bố tỷ lệ Soul, nhưng không nêu rõ hậu quả riêng khi Soul thất bại. Công cụ không tự kết luận đồ tụt cấp hay biến mất.",why:"Jewel of Soul có tỷ lệ cơ bản 50%; Luck cộng thêm 25 điểm phần trăm, thành 75%."},
+ {a:9,b:1,j:"1 Chaos + 1 Bless + 1 Soul",p:.5,luck:.75,zen:"2.000.000 Zen",fail:"Nếu Chaos Machine thất bại, vật phẩm đang nâng, toàn bộ Jewel/nguyên liệu trong máy và Zen phí đều mất; món đồ bị phá hủy.",why:"Công thức Chaos Machine bắt buộc đúng 1 Chaos, 1 Bless, 1 Soul. Tỷ lệ 50%, hoặc 75% nếu món đồ có Luck."},
+ {a:10,b:1,j:"1 Chaos + 2 Bless + 2 Soul",p:.5,luck:.75,zen:"4.000.000 Zen",fail:"Nếu Chaos Machine thất bại, vật phẩm đang nâng, toàn bộ Jewel/nguyên liệu trong máy và Zen phí đều mất; món đồ bị phá hủy.",why:"Công thức Chaos Machine bắt buộc đúng 1 Chaos, 2 Bless, 2 Soul. Tỷ lệ 50%, hoặc 75% nếu món đồ có Luck."}
+];
+for(let i=0;i<=10;i++)$('from').add(new Option('+'+i,i));
+function fillTo(){let f=+$('from').value,old=+$('to').value;$('to').innerHTML='';for(let i=f+1;i<=11;i++)$('to').add(new Option('+'+i,i));$('to').value=String(Math.max(f+1,Math.min(11,old)));}
+function calc(){
+ let f=+$('from').value,t=+$('to').value,luck=$('luck').checked;
+ let steps=data.filter(x=>x.a>=f&&x.a<t),ps=steps.map(x=>x.p===1?1:(luck?x.luck:x.p));
+ let overall=ps.reduce((v,p)=>v*p,1);
+ $('total').textContent=(overall*100).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%';
+ $('badge').textContent=luck?'Đã tính Luck +25 điểm % tại các bước có áp dụng':'Đang tính theo vật phẩm không có Luck';
+ $('badge').className='status '+(luck?'green':'yellow');
+ $('summaryLabel').textContent=steps.length===1?'Tỷ lệ thành công lần nâng cấp':'Tỷ lệ thành công toàn lộ trình';
+ $('steps').innerHTML=steps.map((s,i)=>{let p=ps[i]*100;return `<article class="item"><div class="itemhead"><div class="step">+${s.a} → +${s.a+1}</div><div class="pct">${p}%</div></div><div class="materials"><b>Đề xuất:</b> ${s.j}</div>${s.zen?`<div class="materials"><b>Phí:</b> ${s.zen}</div>`:''}<div class="reason"><b>Cơ sở tỷ lệ:</b> ${s.why}</div><div class="reason"><b>Nếu thất bại:</b> ${s.fail}</div></article>`}).join('');
+ $('foot').innerHTML='Phương án dùng đúng lượng Jewel tối thiểu theo công thức nhà phát hành công bố. Thêm Jewel không làm tăng tỷ lệ ở các bước nâng thường hoặc +9→+10/+10→+11. Tỷ lệ toàn lộ trình là phép nhân tỷ lệ từng bước; không phải tỷ lệ của một lần bấm duy nhất.';
+}
+$('from').value='0';$('to').value='11';fillTo();$('from').addEventListener('change',()=>{fillTo();calc()});$('to').addEventListener('change',calc);$('luck').addEventListener('change',calc);$('go').addEventListener('click',calc);calc();
+</script></body></html>
