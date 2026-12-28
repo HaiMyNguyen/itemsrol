@@ -30,8 +30,39 @@ h1{font-size:clamp(34px,5vw,58px);line-height:1.05;letter-spacing:-.045em;margin
 .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#15243a;border:1px solid #55d8bd66;color:#d9fff6;padding:12px 18px;border-radius:12px;font-size:13px;transition:.25s;z-index:20;max-width:90vw;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 footer{text-align:center;color:#5e6988;font-size:11px;margin-top:55px}
 @media(max-width:600px){.topbar{height:66px;padding:0 16px}.brand{font-size:12px}.nav{gap:4px}.nav button,.nav a{padding:8px 9px;font-size:11px}main{padding:43px 15px 60px}.hero{margin-bottom:25px}h1{font-size:38px}.subtitle{font-size:13px}.upload-card{padding:18px;border-radius:20px}.dropzone{min-height:190px}.gallery-head{align-items:start;flex-direction:column}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.item img{border-radius:8px}.item-name{font-size:10px;margin-top:5px}.admin-list{grid-template-columns:repeat(2,minmax(0,1fr))}.previews{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#stage{min-height:100vh;transition:max-width .25s}
+html[data-view="pc"] #stage{max-width:1200px;margin:0 auto}
+html[data-view="ipad"] #stage{max-width:768px;margin:0 auto;box-shadow:0 0 0 1px #ffffff14,0 0 60px #0008}
+html[data-view="ipad"] main{padding:48px 28px 72px}
+html[data-view="ipad"] .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+html[data-view="ipad"] .admin-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-view="ipad"] .previews{grid-template-columns:repeat(5,minmax(0,1fr))}
+html[data-view="ipad"] .upload-card{max-width:600px}
+html[data-view="mobile"] #stage{max-width:390px;margin:0 auto;box-shadow:0 0 0 1px #ffffff14,0 0 60px #0008}
+.viewbar{position:fixed;left:12px;bottom:12px;z-index:30;display:flex;gap:4px;padding:4px;border-radius:12px;background:#11182cee;border:1px solid #ffffff24;backdrop-filter:blur(10px)}
+.viewbar button{background:transparent;border:0;color:#aeb7d1;padding:7px 10px;border-radius:9px;font-size:12px}
+.viewbar button.active{background:#ffffff14;color:white}
+@media(max-width:600px){.viewbar button{padding:6px 7px;font-size:11px}}
+html[data-view="mobile"] .topbar{height:66px;padding:0 16px}
+html[data-view="mobile"] .brand{font-size:12px}
+html[data-view="mobile"] .nav{gap:4px}
+html[data-view="mobile"] .nav button, html[data-view="mobile"] .nav a{padding:8px 9px;font-size:11px}
+html[data-view="mobile"] main{padding:43px 15px 60px}
+html[data-view="mobile"] .hero{margin-bottom:25px}
+html[data-view="mobile"] h1{font-size:38px}
+html[data-view="mobile"] .subtitle{font-size:13px}
+html[data-view="mobile"] .upload-card{padding:18px;border-radius:20px}
+html[data-view="mobile"] .dropzone{min-height:190px}
+html[data-view="mobile"] .gallery-head{align-items:start;flex-direction:column}
+html[data-view="mobile"] .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html[data-view="mobile"] .item img{border-radius:8px}
+html[data-view="mobile"] .item-name{font-size:10px;margin-top:5px}
+html[data-view="mobile"] .admin-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-view="mobile"] .previews{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style></head>
 <body>
+<div id="stage">
 <header class="topbar">
  <div class="brand"><span class="brandmark">✦</span><span>ONLYFUN GUILD <span style="color:#8fcfff">MARKET</span></span></div>
  <nav class="nav"><button id="navSend" class="active" onclick="showPage('send')">Gửi vật phẩm</button><button id="navGallery" onclick="showPage('gallery')">Kho đang bán</button><a href="nangcapvatpham.html">Nâng cấp</a><a href="https://rolchaos.netlify.app/" target="_blank" rel="noopener">Chaos Studio</a><button id="navAdmin" onclick="showPage('admin')">Admin</button></nav>
@@ -73,6 +104,13 @@ footer{text-align:center;color:#5e6988;font-size:11px;margin-top:55px}
 
 <div class="toast" id="toast"></div>
 
+</div>
+<div class="viewbar" role="group" aria-label="Chế độ hiển thị">
+ <button data-view="auto" class="active" onclick="setView('auto')">Tự động</button>
+ <button data-view="pc" onclick="setView('pc')">PC</button>
+ <button data-view="ipad" onclick="setView('ipad')">iPad</button>
+ <button data-view="mobile" onclick="setView('mobile')">Mobile</button>
+</div>
 <script>
 /* ===== CẤU HÌNH: dán URL Web App sau khi deploy Apps Script ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzmOhJJpLOwC2H9p3cwqo48ozpU938-xhT7zLl_lhuB_r9-jp8biJdgpPFmd90l7LLv/exec';
@@ -339,6 +377,20 @@ async function deleteItem(id) {
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+
+/* ===== Chế độ hiển thị: Tự động / PC / iPad / Mobile (chỉ xem trước bố cục) ===== */
+function setView(v) {
+  if (v === 'auto') document.documentElement.removeAttribute('data-view');
+  else document.documentElement.setAttribute('data-view', v);
+  document.querySelectorAll('.viewbar button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  try { localStorage.setItem('viewMode', v); } catch (e) {}
+}
+(function initView() {
+  let saved = 'auto';
+  try { saved = localStorage.getItem('viewMode') || 'auto'; } catch (e) {}
+  setView(['auto', 'pc', 'ipad', 'mobile'].includes(saved) ? saved : 'auto');
+})();
 
 let toastTimer;
 function toast(s) {
