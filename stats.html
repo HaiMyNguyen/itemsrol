@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OnlyFun Guild Market — Tính chỉ số</title>
+<style>
+:root{--bg:#070914;--card:#11182c;--line:#ffffff1f;--muted:#9aa4c3;--txt:#f4f6ff;--accent:#8b5cf6;--ok:#69e6c7;--warn:#ffb4b4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+.navback{display:inline-block;margin-bottom:14px;color:#78b5ff;text-decoration:none;font-size:14px}
+h1{font-size:28px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);min-width:0;flex:1}
+select,input{background:#080d1b;color:var(--txt);border:1px solid #8e9ac533;border-radius:10px;padding:10px 12px;font:inherit;outline:none;width:100%}
+select:focus,input:focus{border-color:var(--accent)}
+button{font:inherit;border-radius:10px;padding:10px 14px;border:1px solid #a5b0d333;background:#ffffff0d;color:#e6ebff;cursor:pointer}
+.check{display:flex;gap:8px;align-items:center;color:#cbd3ec;font-size:13px;margin:6px 0}
+input[type=checkbox]{width:16px;height:16px;padding:0;margin:0}
+button.small{padding:4px 10px;font-size:12px;border-radius:8px}
+button.primary{background:linear-gradient(100deg,#8058ef,#497fe9);border:0;color:white;font-weight:700}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat-field{display:flex;flex-direction:column;gap:6px}
+.term{cursor:pointer;text-decoration:underline dotted #8fa0c7;text-underline-offset:3px;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
+.lbl{font-size:13px;font-weight:700;color:#cbd3ec}
+.pointbar{margin-top:14px;padding:10px 12px;border-radius:10px;background:#ffffff08;font-size:13px}
+.pointbar.over{color:var(--warn)}
+.note{color:var(--muted);font-size:12px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+tr.sect th{color:var(--ok);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding-top:14px}
+dialog{background:#11182c;color:var(--txt);border:1px solid #ffffff24;border-radius:16px;max-width:min(440px,92vw);padding:20px}
+dialog::backdrop{background:#02040bc9}
+dialog h3{margin:0 0 8px}dialog p{color:#cbd3ec;margin:6px 0}
+dialog code{display:block;background:#080d1b;padding:8px 10px;border-radius:8px;color:#c6b6ff;font-size:12px;white-space:pre-wrap;word-break:break-word;margin-top:8px}
+@media(max-width:600px){main{padding:20px 12px}}
+</style></head>
+<body><main>
+<a class="navback" href="index.html">← Trang chủ</a>
+<h1>Tính chỉ số nhân vật</h1>
+<p class="sub">Tính chỉ số theo công thức đã công bố. Bấm vào tên chỉ số hoặc thuật ngữ để xem giải thích bằng tiếng Việt.</p>
+
+<section class="card">
+ <h2>1. Chọn class và cấp</h2>
+ <div class="row">
+  <label class="f">Class<select id="cls"></select></label>
+  <label class="f">Cấp (Lvl)<input id="lvl" type="number" min="1" max="400" step="1" value="1"></label>
+ </div>
+ <div class="note" id="pointInfo"></div>
+ <div style="margin-top:14px">
+  <label class="f">Point cộng thêm từ Fruit<input id="fruit" type="number" min="0" step="1" value="0"></label>
+  <div class="note" id="fruitNote"></div>
+  <div id="quests" style="margin-top:10px">
+   <label class="check"><input id="q1" type="checkbox" checked> Nhiệm vụ cấp 150 lần 1 (+10 Point)</label>
+   <label class="check"><input id="q2" type="checkbox" checked> Nhiệm vụ cấp 150 lần 2 (+10 Point)</label>
+   <label class="check"><input id="q3" type="checkbox"> Ring of Honor cấp 220 (+1 Point mỗi cấp sau 220)</label>
+  </div>
+ </div>
+ <div class="note" style="margin-top:12px">Tổng chỉ số = chỉ số gốc + (cấp − 1) × điểm mỗi cấp + Fruit + thưởng nhiệm vụ.</div>
+</section>
+
+<section class="card">
+ <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">2. Nhập điểm chỉ số</h2><button id="clearBtn" class="small">Xoá hết</button></div>
+ <div class="stat-grid" id="inputs"></div>
+ <div class="pointbar" id="pointbar"></div>
+</section>
+
+<section class="card">
+ <h2>3. Chỉ số hệ thống tính được</h2>
+ <div id="results"></div>
+</section>
+</main>
+
+<dialog id="dlg"><h3 id="dlgTitle"></h3><p id="dlgDesc"></p><code id="dlgFormula" hidden></code>
+ <div class="row" style="justify-content:flex-end;margin-top:14px"><button onclick="dlg.close()">Đóng</button></div></dialog>
+
+<script>
+/* Nguồn: tài liệu StatsTool của Realm of Legends (chỉ số gốc, điểm mỗi cấp, Fruit, nhiệm vụ).
+   Tổng chỉ số = chỉ số gốc + (cấp - 1) × điểm mỗi cấp + Fruit + thưởng nhiệm vụ.
+   Dark Lord chưa phát hành trên server nên không tính. */
+const PPL = { BK:5, DW:5, ELF:5, MG:7, DL:7 };
+const UNLOCK = {};
+const BASE_STATS = {
+  BK:  {str:28, agi:20, vit:25, ene:10},
+  DW:  {str:18, agi:18, vit:15, ene:30},
+  ELF: {str:22, agi:25, vit:20, ene:15},
+  MG:  {str:26, agi:26, vit:26, ene:26},
+  DL:  {str:26, agi:20, vit:20, ene:15},
+};
+const EXTRA = {   // Fruit tối đa và có/không có nhiệm vụ thưởng
+  BK:{fruit:127, quest:true}, DW:{fruit:127, quest:true}, ELF:{fruit:127, quest:true},
+  MG:{fruit:100, quest:false}, DL:{fruit:0, quest:false},
+};
+const POINT_STATS = ['str','agi','vit','ene'];   // 4 chỉ số tính point
+// Point phân bổ được = (cấp - 1) × điểm mỗi cấp + Fruit + thưởng nhiệm vụ
+function pointBudget(k, L) {
+  const ex = EXTRA[k];
+  const fruit = Math.min(Math.max(0, Math.floor(parseFloat($('fruit').value) || 0)), ex.fruit);
+  let quest = 0;
+  if (ex.quest) {
+    if (L >= 150 && $('q1').checked) quest += 10;
+    if (L >= 150 && $('q2').checked) quest += 10;
+    if (L >= 220 && $('q3').checked) quest += L - 220;
+  }
+  return { budget: Math.max(0, L - 1) * PPL[k] + fruit + quest, fruit, ex };
+}
+
+const CLASSES = {
+  BK:  { name: 'Dark Knight (BK/BM)',  stats: ['str','agi','vit','ene'] },
+  DW:  { name: 'Dark Wizard (SM/GM)',  stats: ['str','agi','vit','ene'] },
+  ELF: { name: 'Fairy Elf (ME/HE)',    stats: ['str','agi','vit','ene'] },
+  MG:  { name: 'Magic Gladiator (DM)', stats: ['str','agi','vit','ene'] },
+  DL:  { name: 'Dark Lord (LE)',       stats: ['str','agi','vit','ene','cmd'], extras: ['horse','raven'], disabled: true },
+};
+
+/* Giải thích thuật ngữ (tiếng Việt) */
+const TERMS = {
+  str:{name:'Str (Sức mạnh)', desc:'Strength. Chỉ số ảnh hưởng chủ yếu đến sát thương vật lý và một phần các chỉ số khác.'},
+  agi:{name:'Agi (Nhanh nhẹn)', desc:'Agility. Ảnh hưởng đến tốc độ tấn công, phòng thủ và tỷ lệ đánh trúng/đỡ đòn.'},
+  vit:{name:'Vit (Thể lực)', desc:'Vitality. Ảnh hưởng chủ yếu đến HP và SD.'},
+  ene:{name:'Ene (Năng lượng)', desc:'Energy. Ảnh hưởng đến sát thương phép, mana, AG và các chỉ số kỹ năng.'},
+  cmd:{name:'Cmd (Chỉ huy)', desc:'Command. Chỉ có ở Dark Lord. Ảnh hưởng đến pet, sát thương và quy mô guild.'},
+  horse:{name:'Cấp Horse', desc:'Cấp của ngựa (Horse) của Dark Lord. Dùng để tính Horse Bonus.'},
+  raven:{name:'Cấp Raven', desc:'Cấp của quạ (Raven) của Dark Lord. Dùng để tính các chỉ số Raven.'},
+  lvl:{name:'Lvl (Cấp)', desc:'Cấp nhân vật. Được dùng trong hầu hết các công thức.'},
+  point:{name:'Point', desc:'Điểm dùng để cộng vào 4 chỉ số chính. Tổng point phụ thuộc vào class và cấp nhân vật.'},
+  minDmg:{name:'Min Dmg', desc:'Sát thương vật lý tối thiểu khi đánh thường.'},
+  maxDmg:{name:'Max Dmg', desc:'Sát thương vật lý tối đa khi đánh thường.'},
+  combo:{name:'Combo Base', desc:'Chỉ số nền dùng để tính sát thương combo.'},
+  atkSpeed:{name:'Attack Speed', desc:'Tốc độ tấn công. Giá trị càng cao thì đòn đánh càng nhanh.'},
+  pvmAtk:{name:'PvM Atk Rate', desc:'Tỷ lệ đánh trúng khi đánh quái (PvM).'},
+  pvpAtk:{name:'PvP Atk Rate', desc:'Tỷ lệ đánh trúng khi đánh người chơi (PvP).'},
+  defense:{name:'Defense (Phòng thủ)', desc:'Điểm phòng thủ, giúp giảm sát thương nhận vào.'},
+  pvmDef:{name:'PvM Def Rate', desc:'Tỷ lệ đỡ đòn khi bị quái đánh (PvM).'},
+  pvpDef:{name:'PvP Def Rate', desc:'Tỷ lệ đỡ đòn khi bị người chơi đánh (PvP).'},
+  hp:{name:'HP (Máu)', desc:'Health Point. Khi HP về 0 thì nhân vật chết.'},
+  sd:{name:'SD (Khiên)', desc:'Shield Defense. Lớp khiên chịu sát thương thêm ngoài HP.'},
+  mana:{name:'Mana', desc:'Tài nguyên dùng để thi triển kỹ năng.'},
+  manaRegen:{name:'Mana Regen', desc:'Tốc độ hồi mana theo thời gian.'},
+  ag:{name:'AG (Thanh kỹ năng)', desc:'Ability Gauge. Thanh năng lượng dùng để thi triển kỹ năng.'},
+  agRegen:{name:'AG Regen', desc:'Tốc độ hồi AG theo thời gian.'},
+  skillPct:{name:'Skill %', desc:'Tỷ lệ phần trăm liên quan đến kỹ năng, tính theo công thức đã công bố.'},
+  fortitude:{name:'Fortitude %', desc:'Tỷ lệ phần trăm của kỹ năng Fortitude, tính theo công thức đã công bố.'},
+  fenrirMin:{name:'Fenrir Dmg (Min)', desc:'Sát thương tối thiểu của kỹ năng Fenrir.'},
+  fenrirMax:{name:'Fenrir Dmg (Max)', desc:'Sát thương tối đa của kỹ năng Fenrir.'},
+  wizMin:{name:'Min Wiz Dmg', desc:'Sát thương phép tối thiểu.'},
+  wizMax:{name:'Max Wiz Dmg', desc:'Sát thương phép tối đa.'},
+  nova:{name:'Nova Max Dmg', desc:'Sát thương tối đa của kỹ năng Nova (Dark Wizard).'},
+  soulBarrier:{name:'Soul Barrier %', desc:'Tỷ lệ phần trăm của Soul Barrier, lớp bảo vệ bằng năng lượng của Dark Wizard.'},
+  physMin:{name:'Min Phys Dmg', desc:'Sát thương vật lý tối thiểu (Magic Gladiator).'},
+  physMax:{name:'Max Phys Dmg', desc:'Sát thương vật lý tối đa (Magic Gladiator).'},
+  dmgBuff:{name:'Dmg Buff', desc:'Mức tăng sát thương mà Fairy Elf hỗ trợ cho đồng đội.'},
+  defBuff:{name:'Def Buff', desc:'Mức tăng phòng thủ mà Fairy Elf hỗ trợ cho đồng đội.'},
+  heal:{name:'Heal', desc:'Lượng máu mà Fairy Elf hồi cho đồng đội.'},
+  critDmg:{name:'Critical Dmg', desc:'Sát thương chí mạng bổ sung của Dark Lord.'},
+  fireburstMin:{name:'Fireburst Min', desc:'Sát thương tối thiểu của kỹ năng Fireburst.'},
+  fireburstMax:{name:'Fireburst Max', desc:'Sát thương tối đa của kỹ năng Fireburst.'},
+  horseBonus:{name:'Horse Bonus', desc:'Sát thương cộng thêm nhờ Horse của Dark Lord.'},
+  ravenMin:{name:'Raven Min', desc:'Sát thương tối thiểu của Raven.'},
+  ravenMax:{name:'Raven Max', desc:'Sát thương tối đa của Raven.'},
+  ravenSpeed:{name:'Raven Speed', desc:'Tốc độ tấn công của Raven.'},
+  guildSize:{name:'Guild Size', desc:'Số thành viên tối đa của guild do Dark Lord điều khiển.'},
+};
+
+/* Bố cục bảng kết quả + công thức gốc của từng class: [key, tên hiển thị, công thức] */
+const ROWS = {
+ BK: [
+  ['Tấn công', [
+   ['minDmg','Min Dmg','Str / 6'], ['maxDmg','Max Dmg','Str / 4'],
+   ['combo','Combo Base','(Str + Agi + Ene) / 2'], ['atkSpeed','Attack Speed','Agi / 15'],
+   ['pvmAtk','PvM Atk Rate','(Lvl * 5) + (Agi * 1.5) + (Str / 4)'], ['pvpAtk','PvP Atk Rate','(Lvl * 3) + (Agi * 4.5)']]],
+  ['Phòng thủ', [
+   ['defense','Defense','Agi / 3'], ['pvmDef','PvM Def Rate','Agi / 3'], ['pvpDef','PvP Def Rate','(Lvl * 2) + (Agi / 2)']]],
+  ['Sinh lực', [
+   ['hp','HP','35 + (Lvl - 1) * 2 + (Vit * 3)'],
+   ['sd','SD','(Str + Agi + Vit + Ene) * 1.2 + (Defense / 2) + (Lvl * Lvl) / 30'],
+   ['mana','Mana','10 + (Lvl - 1) / 2 + Ene'], ['manaRegen','Mana Regen','Mana / 27.5'],
+   ['ag','AG','Ene + (Vit * 0.3) + (Agi * 0.2) + (Str * 0.15)'], ['agRegen','AG Regen','2 + (AG / 20)']]],
+  ['Kỹ năng', [
+   ['skillPct','Skill %','200 + (Ene / 10)'], ['fortitude','Fortitude %','12 + (Vit / 100) + (Ene / 20)'],
+   ['fenrirMin','Fenrir Dmg (Min)','45 + (Str * 2 + Ene) / 6 + (Agi + Vit) / 5'],
+   ['fenrirMax','Fenrir Dmg (Max)','75 + (Str * 2 + Ene) / 6 + (Agi + Vit) / 5']]],
+ ],
+ DW: [
+  ['Tấn công', [
+   ['wizMin','Min Wiz Dmg','Ene / 9'], ['wizMax','Max Wiz Dmg','Ene / 4'],
+   ['nova','Nova Max Dmg','1320 + (Str / 2)'], ['atkSpeed','Attack Speed','Agi / 10'],
+   ['pvmAtk','PvM Atk Rate','(Lvl * 5) + (Agi * 1.5) + (Str / 4)'], ['pvpAtk','PvP Atk Rate','(Lvl * 3) + (Agi * 4)']]],
+  ['Phòng thủ', [
+   ['defense','Defense','Agi / 4'], ['pvmDef','PvM Def Rate','Agi / 3'], ['pvpDef','PvP Def Rate','(Lvl * 2) + (Agi / 4)'],
+   ['soulBarrier','Soul Barrier %','10 + (Agi / 50) + (Ene / 200)']]],
+  ['Sinh lực', [
+   ['hp','HP','30 + (Lvl - 1) + (Vit * 2)'],
+   ['sd','SD','(Str + Agi + Vit + Ene) * 1.2 + (Defense / 2) + (Lvl * Lvl) / 30'],
+   ['mana','Mana','(Ene + Lvl - 1) * 2'],
+   ['ag','AG','(Str + Ene) * 0.2 + (Vit * 0.3) + (Agi * 0.4)'], ['agRegen','AG Regen','2 + (AG / 33.3)']]],
+  ['Đặc biệt', [
+   ['fenrirMin','Fenrir Dmg (Min)','60 + (Str + Agi) / 5 + (Vit / 7) + (Ene / 3)'],
+   ['fenrirMax','Fenrir Dmg (Max)','90 + (Str + Agi) / 5 + (Vit / 7) + (Ene / 3)']]],
+ ],
+ ELF: [
+  ['Tấn công', [
+   ['minDmg','Min Dmg','(Str + Agi * 2) / 14'], ['maxDmg','Max Dmg','(Str + Agi * 2) / 8'],
+   ['atkSpeed','Attack Speed','Agi / 50'],
+   ['pvmAtk','PvM Atk Rate','(Lvl * 5) + (Agi * 1.5) + (Str / 4)'], ['pvpAtk','PvP Atk Rate','(Lvl * 3) + (Agi * 0.6)']]],
+  ['Phòng thủ', [
+   ['defense','Defense','Agi / 10'], ['pvmDef','PvM Def Rate','Agi / 4'], ['pvpDef','PvP Def Rate','(Lvl * 2) + (Agi / 10)']]],
+  ['Hỗ trợ', [
+   ['dmgBuff','Dmg Buff','(Ene / 7) + 3'], ['defBuff','Def Buff','(Ene / 8) + 2'], ['heal','Heal','(Ene / 5) + 5']]],
+  ['Sinh lực', [
+   ['hp','HP','40 + (Lvl - 1) + (Vit * 2)'],
+   ['sd','SD','(Str + Agi + Vit + Ene) * 1.2 + (Defense / 2) + (Lvl * Lvl) / 30'],
+   ['mana','Mana','6 + (Lvl + Ene) * 1.5'],
+   ['ag','AG','(Ene + Agi) * 0.2 + (Str + Vit) * 0.3'], ['agRegen','AG Regen','2 + (AG / 33.33)']]],
+ ],
+ MG: [
+  ['Tấn công', [
+   ['physMin','Min Phys Dmg','(Str * 2 + Ene) / 12'], ['physMax','Max Phys Dmg','(Str * 2 + Ene) / 8'],
+   ['wizMin','Min Wiz Dmg','Ene / 9'], ['wizMax','Max Wiz Dmg','Ene / 4'],
+   ['atkSpeed','Attack Speed','Agi / 15'],
+   ['pvmAtk','PvM Atk Rate','(Lvl * 5) + (Agi * 1.5) + (Str / 4)'], ['pvpAtk','PvP Atk Rate','(Lvl * 3) + (Agi * 3.5)']]],
+  ['Phòng thủ', [
+   ['defense','Defense','Agi / 5'], ['pvmDef','PvM Def Rate','Agi / 3'], ['pvpDef','PvP Def Rate','(Lvl * 2) + (Agi / 4)']]],
+  ['Sinh lực', [
+   ['hp','HP','58 + (Lvl - 1) + (Vit * 2)'],
+   ['sd','SD','(Str + Agi + Vit + Ene) * 1.2 + (Defense / 2) + (Lvl * Lvl) / 30'],
+   ['mana','Mana','8 + (Lvl - 1) + (Ene * 2)'],
+   ['ag','AG','(Ene + Vit * 2) * 0.15 + (Agi * 0.25) + (Str * 0.2)'], ['agRegen','AG Regen','1.9 + (AG / 33)']]],
+ ],
+ DL: [
+  ['Tấn công', [
+   ['minDmg','Min Dmg','(Str * 2 + Ene) / 14'], ['maxDmg','Max Dmg','(Str * 2 + Ene) / 10'],
+   ['critDmg','Critical Dmg','(Cmd / 25) + (Str / 30)'], ['skillPct','Skill %','200 + (Ene / 20)'],
+   ['atkSpeed','Attack Speed','Agi / 10'],
+   ['pvmAtk','PvM Atk Rate','(Lvl * 2 + Agi) * 2.5 + (Str / 6) + (Cmd / 10)'], ['pvpAtk','PvP Atk Rate','(Lvl * 3) + (Agi * 4)']]],
+  ['Thú cưng & kỹ năng', [
+   ['fireburstMin','Fireburst Min','100 + (Str * 2 + Ene) / 50'], ['fireburstMax','Fireburst Max','150 + (Str * 2 + Ene) / 50'],
+   ['horseBonus','Horse Bonus','100 + (HorseLvl * 10) + (Lvl * 2.5) + (Str / 10) + (Cmd / 5)'],
+   ['ravenMin','Raven Min','180 + (RavenLvl * 15) + (Cmd / 8)'], ['ravenMax','Raven Max','200 + (RavenLvl * 15) + (Cmd / 4)'],
+   ['ravenSpeed','Raven Speed','20 + (RavenLvl * 4) / 5 + (Cmd / 50)']]],
+  ['Phòng thủ & khác', [
+   ['defense','Defense','Agi / 7'], ['pvmDef','PvM Def Rate','Agi / 7'], ['pvpDef','PvP Def Rate','(Lvl * 2) + (Agi / 2)'],
+   ['guildSize','Guild Size','(Lvl + Cmd) / 10']]],
+  ['Sinh lực', [
+   ['hp','HP','50 + (Lvl - 1) * 1.5 + (Vit * 2)'],
+   ['sd','SD','(Str + Agi + Vit + Ene + Cmd) * 1.2 + (Defense / 2) + (Lvl * Lvl) / 30'],
+   ['mana','Mana','40 + (Lvl - 1) + (Ene - 15) * 1.5'],
+   ['ag','AG','(Ene + (Str + Cmd) * 2) * 0.15 + (Vit + Agi * 2) * 0.1'], ['agRegen','AG Regen','1.9 + (AG / 33)']]],
+ ],
+};
+
+/* Công thức tính. Mỗi hàm nhận d = {lvl, str, agi, vit, ene, cmd, horse, raven} */
+const CALC = {
+ BK: d => { const {lvl:L,str:S,agi:A,vit:V,ene:E}=d;
+   const defense=A/3, mana=10+(L-1)/2+E, ag=E+V*0.3+A*0.2+S*0.15;
+   return { minDmg:S/6, maxDmg:S/4, combo:(S+A+E)/2, atkSpeed:A/15,
+     pvmAtk:L*5+A*1.5+S/4, pvpAtk:L*3+A*4.5, defense, pvmDef:A/3, pvpDef:L*2+A/2,
+     hp:35+(L-1)*2+V*3, sd:(S+A+V+E)*1.2+defense/2+L*L/30,
+     mana, manaRegen:mana/27.5, ag, agRegen:2+ag/20,
+     skillPct:200+E/10, fortitude:12+V/100+E/20,
+     fenrirMin:45+(S*2+E)/6+(A+V)/5, fenrirMax:75+(S*2+E)/6+(A+V)/5 }; },
+ DW: d => { const {lvl:L,str:S,agi:A,vit:V,ene:E}=d;
+   const defense=A/4, ag=(S+E)*0.2+V*0.3+A*0.4;
+   return { wizMin:E/9, wizMax:E/4, nova:1320+S/2, atkSpeed:A/10,
+     pvmAtk:L*5+A*1.5+S/4, pvpAtk:L*3+A*4,
+     defense, pvmDef:A/3, pvpDef:L*2+A/4, soulBarrier:10+A/50+E/200,
+     hp:30+(L-1)+V*2, sd:(S+A+V+E)*1.2+defense/2+L*L/30,
+     mana:(E+L-1)*2, ag, agRegen:2+ag/33.3,
+     fenrirMin:60+(S+A)/5+V/7+E/3, fenrirMax:90+(S+A)/5+V/7+E/3 }; },
+ ELF: d => { const {lvl:L,str:S,agi:A,vit:V,ene:E}=d;
+   const defense=A/10, ag=(E+A)*0.2+(S+V)*0.3;
+   return { minDmg:(S+A*2)/14, maxDmg:(S+A*2)/8, atkSpeed:A/50,
+     pvmAtk:L*5+A*1.5+S/4, pvpAtk:L*3+A*0.6,
+     defense, pvmDef:A/4, pvpDef:L*2+A/10,
+     dmgBuff:E/7+3, defBuff:E/8+2, heal:E/5+5,
+     hp:40+(L-1)+V*2, sd:(S+A+V+E)*1.2+defense/2+L*L/30,
+     mana:6+(L+E)*1.5, ag, agRegen:2+ag/33.33 }; },
+ MG: d => { const {lvl:L,str:S,agi:A,vit:V,ene:E}=d;
+   const defense=A/5, ag=(E+V*2)*0.15+A*0.25+S*0.2;
+   return { physMin:(S*2+E)/12, physMax:(S*2+E)/8, wizMin:E/9, wizMax:E/4, atkSpeed:A/15,
+     pvmAtk:L*5+A*1.5+S/4, pvpAtk:L*3+A*3.5,
+     defense, pvmDef:A/3, pvpDef:L*2+A/4,
+     hp:58+(L-1)+V*2, sd:(S+A+V+E)*1.2+defense/2+L*L/30,
+     mana:8+(L-1)+E*2, ag, agRegen:1.9+ag/33 }; },
+ DL: d => { const {lvl:L,str:S,agi:A,vit:V,ene:E,cmd:C,horse:H,raven:R}=d;
+   const defense=A/7, ag=(E+(S+C)*2)*0.15+(V+A*2)*0.1;
+   return { minDmg:(S*2+E)/14, maxDmg:(S*2+E)/10, critDmg:C/25+S/30, skillPct:200+E/20, atkSpeed:A/10,
+     pvmAtk:(L*2+A)*2.5+S/6+C/10, pvpAtk:L*3+A*4,
+     fireburstMin:100+(S*2+E)/50, fireburstMax:150+(S*2+E)/50,
+     horseBonus:100+H*10+L*2.5+S/10+C/5,
+     ravenMin:180+R*15+C/8, ravenMax:200+R*15+C/4, ravenSpeed:20+(R*4)/5+C/50,
+     defense, pvmDef:A/7, pvpDef:L*2+A/2, guildSize:(L+C)/10,
+     hp:50+(L-1)*1.5+V*2, sd:(S+A+V+E+C)*1.2+defense/2+L*L/30,
+     mana:40+(L-1)+(E-15)*1.5, ag, agRegen:1.9+ag/33 }; },
+};
+
+const $ = id => document.getElementById(id);
+const dlg = $('dlg');
+const num = v => { const n = parseFloat(v); return Number.isFinite(n) && n >= 0 ? n : 0; };
+const fmt = n => Number.isFinite(n) ? n.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) : '—';
+const keysOf = k => [...CLASSES[k].stats, ...(CLASSES[k].extras || [])];
+
+function showTerm(key, formula) {
+  const t = TERMS[key] || { name: key, desc: '' };
+  $('dlgTitle').textContent = t.name;
+  $('dlgDesc').textContent = t.desc;
+  $('dlgFormula').textContent = formula ? 'Công thức: ' + formula : '';
+  $('dlgFormula').hidden = !formula;
+  dlg.showModal();
+}
+
+function buildForm() {
+  $('cls').innerHTML = Object.entries(CLASSES).map(([k, c]) =>
+    `<option value="${k}" ${c.disabled ? 'disabled' : ''}>${c.name}${c.disabled ? ' — chưa phát hành trên server' : ''}</option>`).join('');
+  ['fruit', 'q1', 'q2', 'q3'].forEach(id => $(id).addEventListener('input', update));
+  $('cls').onchange = () => { buildInputs(); };
+  $('lvl').oninput = update;
+  $('clearBtn').onclick = () => {
+    keysOf($('cls').value).forEach(key => { $('in-' + key).value = ''; });
+    update();
+  };
+  buildInputs();
+}
+
+function buildInputs() {
+  const k = $('cls').value;
+  $('inputs').innerHTML = keysOf(k).map(key =>
+    `<div class="stat-field"><button class="term lbl" data-term="${key}">${TERMS[key].name.split(' (')[0]}</button><input id="in-${key}" type="number" min="0" step="1" placeholder="${BASE_STATS[k][key] ?? 0}" oninput="update()"></div>`
+  ).join('');
+  $('inputs').querySelectorAll('button.term').forEach(b => b.onclick = () => showTerm(b.dataset.term, ''));
+  update();
+}
+
+function update() {
+  const k = $('cls').value, c = CLASSES[k];
+  const L = Math.min(400, Math.max(1, Math.floor(num($('lvl').value)) || 1));
+  const base = BASE_STATS[k];
+  const d = { lvl: L };
+  // Ô trống nghĩa là chưa đổi, dùng chỉ số khởi điểm
+  keysOf(k).forEach(key => {
+    const raw = $('in-' + key).value;
+    d[key] = raw === '' ? ((base && base[key]) || 0) : num(raw);
+  });
+
+  // Point
+  const pts = pointBudget(k, L);
+  const total = pts.budget;
+  $('quests').style.display = pts.ex.quest ? 'block' : 'none';
+  $('q1').disabled = L < 150; $('q2').disabled = L < 150; $('q3').disabled = L < 220;
+  $('fruit').max = pts.ex.fruit;
+  if (String(pts.fruit) !== $('fruit').value) $('fruit').value = pts.fruit;
+  $('fruitNote').textContent = `Giới hạn Fruit: ${pts.ex.fruit} Point.`;
+  const entered = POINT_STATS.reduce((x, st) => x + d[st], 0);
+  const used = entered - POINT_STATS.reduce((x, st) => x + base[st], 0);
+  const below = POINT_STATS.some(st => d[st] < base[st]);
+  const remain = total - used, over = remain < 0 || below;
+  const baseSum = POINT_STATS.reduce((x, st) => x + base[st], 0);
+  const info = `${c.name}, cấp ${L}: tổng chỉ số ${fmt(baseSum + total)} (gồm ${fmt(baseSum)} chỉ số gốc). Point phân bổ: ${fmt(total)}.`;
+  $('pointInfo').textContent = info;
+  $('pointbar').className = 'pointbar' + (over ? ' over' : '');
+  let msg = remain < 0 ? `Đã dùng ${fmt(used)} / ${fmt(total)} point. Vượt quá ${fmt(-remain)} point.`
+                       : `Đã dùng ${fmt(used)} / ${fmt(total)} point — còn lại ${fmt(remain)} point.`;
+  if (below) msg += ' Có chỉ số thấp hơn chỉ số khởi điểm.';
+  $('pointbar').textContent = msg;
+
+  // Results
+  const vals = CALC[k](d);
+  $('results').innerHTML = '<table>' + ROWS[k].map(([sec, items]) =>
+    `<tr class="sect"><th colspan="2">${sec}</th></tr>` +
+    items.map(([key, label, formula]) =>
+      `<tr><td><button class="term" data-term="${key}" data-formula="${formula}">${label}</button></td><td class="v">${fmt(vals[key])}</td></tr>`
+    ).join('')
+  ).join('') + '</table>';
+  $('results').querySelectorAll('button.term').forEach(b => b.onclick = () => showTerm(b.dataset.term, b.dataset.formula));
+}
+
+buildForm();
+</script>
+</body></html>
