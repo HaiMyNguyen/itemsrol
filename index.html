@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://drive.google.com"><link rel="preconnect" href="https://script.google.com">
 <title>OnlyFun Guild Market — Gửi vật phẩm</title>
 <style>
 :root{--bg:#070914;--panel:rgba(17,22,43,.78);--line:rgba(160,174,255,.16);--muted:#9aa4c3;--text:#f4f6ff;--violet:#8b5cf6;--blue:#38bdf8;--green:#5eead4}
@@ -65,7 +66,7 @@ html[data-view="mobile"] .previews{grid-template-columns:repeat(3,minmax(0,1fr))
 <div id="stage">
 <header class="topbar">
  <div class="brand"><span class="brandmark">✦</span><span>ONLYFUN GUILD <span style="color:#8fcfff">MARKET</span></span></div>
- <nav class="nav"><button id="navSend" class="active" onclick="showPage('send')">Gửi vật phẩm</button><button id="navGallery" onclick="showPage('gallery')">Kho đang bán</button><a href="nangcapvatpham.html">Nâng cấp</a><a href="https://rolchaos.netlify.app/" target="_blank" rel="noopener">Chaos Studio</a><button id="navAdmin" onclick="showPage('admin')">Admin</button></nav>
+ <nav class="nav"><button id="navSend" class="active" onclick="showPage('send')">Gửi vật phẩm</button><button id="navGallery" onclick="showPage('gallery')">Kho đang bán</button><a href="stats.html">Chỉ số</a><a href="nangcapvatpham.html">Nâng cấp</a><a href="https://rolchaos.netlify.app/" target="_blank" rel="noopener">Chaos Studio</a><button id="navAdmin" onclick="showPage('admin')">Admin</button></nav>
 </header>
 <main>
 <section id="send" class="page active">
@@ -312,13 +313,20 @@ function renderGallery(items, name) {
     ? `${items.length} vật phẩm · ${escapeHtml(name)}`
     : items.length + ' vật phẩm';
   $('galleryGrid').innerHTML = items.length
-    ? items.map(x => `<div class="item"><img src="${x.imageUrl}" alt="" loading="lazy" style="cursor:zoom-in" onclick="openImage('${x.imageUrl}')"><div class="item-name">#${x.seq}</div></div>`).join('')
+    ? items.map(x => `<div class="item"><img src="${x.thumbUrl}" alt="" loading="lazy" style="cursor:zoom-in" onclick="openImage('${x.imageUrl}')"><div class="item-name">#${x.seq}</div></div>`).join('')
     : `<div class="empty">${name ? 'Người gửi này hiện không có vật phẩm đang bán.' : 'Kho hiện chưa có vật phẩm đang bán.'}</div>`;
 }
 
 async function loadGallery() {
-  $('galleryGrid').innerHTML = '<div class="empty">Đang tải kho…</div>';
   let notice = '';
+  let shown = false;
+  if (!galleryFilter) {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem('galleryCache') || 'null');
+      if (cached) { renderGallery(cached, ''); shown = true; }
+    } catch (e) {}
+  }
+  if (!shown) $('galleryGrid').innerHTML = '<div class="empty">Đang tải kho…</div>';
   try {
     let res = await api('list', { name: galleryFilter });
     if (galleryFilter && !res.found) {
@@ -329,6 +337,7 @@ async function loadGallery() {
       res = await api('list', { name: '' });
     }
     renderGallery(res.items, galleryFilter);
+    if (!galleryFilter) { try { sessionStorage.setItem('galleryCache', JSON.stringify(res.items)); } catch (e) {} }
     $('filterNotice').textContent = notice;
     $('filterNotice').hidden = !notice;
   } catch (e) {
@@ -348,7 +357,7 @@ async function loadAdmin() {
 function renderAdminItems(list) {
   $('adminCount').textContent = list.length + ' vật phẩm';
   $('adminGrid').innerHTML = list.length
-    ? list.map(x => `<div class="admin-item"><img src="${x.imageUrl}" alt=""><div class="item-name"><b>${escapeHtml(x.name || 'Không rõ tên')}</b><br><span style="color:#7582a3;font-size:10px">#${x.seq}</span></div><div class="status ${x.status === 'sold' ? 'sold' : ''}">${x.status === 'sold' ? 'ĐÃ BÁN' : 'CHƯA BÁN'}</div><button onclick="toggleStatus('${escapeHtml(x.id)}','${x.status}')">${x.status === 'sold' ? 'Đánh dấu chưa bán' : 'Đánh dấu đã bán'}</button><button class="danger" onclick="deleteItem('${escapeHtml(x.id)}')">Xóa ảnh</button></div>`).join('')
+    ? list.map(x => `<div class="admin-item"><img src="${x.thumbUrl}" alt="" loading="lazy"><div class="item-name"><b>${escapeHtml(x.name || 'Không rõ tên')}</b><br><span style="color:#7582a3;font-size:10px">#${x.seq}</span></div><div class="status ${x.status === 'sold' ? 'sold' : ''}">${x.status === 'sold' ? 'ĐÃ BÁN' : 'CHƯA BÁN'}</div><button onclick="toggleStatus('${escapeHtml(x.id)}','${x.status}')">${x.status === 'sold' ? 'Đánh dấu chưa bán' : 'Đánh dấu đã bán'}</button><button class="danger" onclick="deleteItem('${escapeHtml(x.id)}')">Xóa ảnh</button></div>`).join('')
     : '<div class="empty">Chưa có vật phẩm nào.</div>';
 }
 
