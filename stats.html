@@ -44,18 +44,10 @@ dialog code{display:block;background:#080d1b;padding:8px 10px;border-radius:8px;
  <div class="row">
   <label class="f">Class<select id="cls"></select></label>
   <label class="f">Cấp (Lvl)<input id="lvl" type="number" min="1" max="400" step="1" value="1"></label>
+  <label class="check" style="align-self:end;margin-bottom:10px"><input id="fruitOn" type="checkbox"> Fruit (<span id="fruitCap">0</span> Point)</label>
  </div>
  <div class="note" id="pointInfo"></div>
- <div style="margin-top:14px">
-  <label class="f">Point cộng thêm từ Fruit<input id="fruit" type="number" min="0" step="1" value="0"></label>
-  <div class="note" id="fruitNote"></div>
-  <div id="quests" style="margin-top:10px">
-   <label class="check"><input id="q1" type="checkbox" checked> Nhiệm vụ cấp 150 lần 1 (+10 Point)</label>
-   <label class="check"><input id="q2" type="checkbox" checked> Nhiệm vụ cấp 150 lần 2 (+10 Point)</label>
-   <label class="check"><input id="q3" type="checkbox"> Ring of Honor cấp 220 (+1 Point mỗi cấp sau 220)</label>
-  </div>
- </div>
- <div class="note" style="margin-top:12px">Tổng chỉ số = chỉ số gốc + (cấp − 1) × điểm mỗi cấp + Fruit + thưởng nhiệm vụ.</div>
+ <div class="note" style="margin-top:12px">Tổng chỉ số = chỉ số gốc + (cấp − 1) × điểm mỗi cấp + Fruit + thưởng nhiệm vụ (tự động: cấp 150 +20, cấp 220 trở lên +1 mỗi cấp).</div>
 </section>
 
 <section class="card">
@@ -94,12 +86,11 @@ const POINT_STATS = ['str','agi','vit','ene'];   // 4 chỉ số tính point
 // Point phân bổ được = (cấp - 1) × điểm mỗi cấp + Fruit + thưởng nhiệm vụ
 function pointBudget(k, L) {
   const ex = EXTRA[k];
-  const fruit = Math.min(Math.max(0, Math.floor(parseFloat($('fruit').value) || 0)), ex.fruit);
+  const fruit = $('fruitOn').checked ? ex.fruit : 0;
   let quest = 0;
-  if (ex.quest) {
-    if (L >= 150 && $('q1').checked) quest += 10;
-    if (L >= 150 && $('q2').checked) quest += 10;
-    if (L >= 220 && $('q3').checked) quest += L - 220;
+  if (ex.quest) {   // nhiệm vụ tự tính theo cấp: cấp 150 (2 lần, +10 mỗi lần), Ring of Honor cấp 220 (+1 mỗi cấp sau 220)
+    if (L >= 150) quest += 20;
+    if (L >= 220) quest += L - 220;
   }
   return { budget: Math.max(0, L - 1) * PPL[k] + fruit + quest, fruit, ex };
 }
@@ -311,7 +302,7 @@ function showTerm(key, formula) {
 function buildForm() {
   $('cls').innerHTML = Object.entries(CLASSES).map(([k, c]) =>
     `<option value="${k}" ${c.disabled ? 'disabled' : ''}>${c.name}${c.disabled ? ' — chưa phát hành trên server' : ''}</option>`).join('');
-  ['fruit', 'q1', 'q2', 'q3'].forEach(id => $(id).addEventListener('input', update));
+  $('fruitOn').addEventListener('change', update);
   $('cls').onchange = () => { buildInputs(); };
   $('lvl').oninput = update;
   $('clearBtn').onclick = () => {
@@ -344,11 +335,7 @@ function update() {
   // Point
   const pts = pointBudget(k, L);
   const total = pts.budget;
-  $('quests').style.display = pts.ex.quest ? 'block' : 'none';
-  $('q1').disabled = L < 150; $('q2').disabled = L < 150; $('q3').disabled = L < 220;
-  $('fruit').max = pts.ex.fruit;
-  if (String(pts.fruit) !== $('fruit').value) $('fruit').value = pts.fruit;
-  $('fruitNote').textContent = `Giới hạn Fruit: ${pts.ex.fruit} Point.`;
+  $('fruitCap').textContent = pts.ex.fruit;
   const entered = POINT_STATS.reduce((x, st) => x + d[st], 0);
   const used = entered - POINT_STATS.reduce((x, st) => x + base[st], 0);
   const below = POINT_STATS.some(st => d[st] < base[st]);
