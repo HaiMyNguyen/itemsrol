@@ -15,6 +15,11 @@ select:focus,input:focus{border-color:var(--accent)}
 button{font:inherit;border-radius:10px;padding:10px 14px;border:1px solid #a5b0d333;background:#ffffff0d;color:#e6ebff;cursor:pointer}
 .check{display:flex;gap:8px;align-items:center;color:#cbd3ec;font-size:13px;margin:6px 0}
 input[type=checkbox]{width:16px;height:16px;padding:0;margin:0}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.quick div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 8px;text-align:center}
+.quick span{display:block;font-size:12px;color:#9aa3c7;margin-bottom:4px}
+.quick b{font-size:20px}
+@media (max-width:560px){.quick{grid-template-columns:repeat(2,1fr)}}
 button.small{padding:4px 10px;font-size:12px;border-radius:8px}
 button.primary{background:linear-gradient(100deg,#8058ef,#497fe9);border:0;color:white;font-weight:700}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -54,6 +59,16 @@ dialog code{display:block;background:#080d1b;padding:8px 10px;border-radius:8px;
  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">2. Nhập điểm chỉ số</h2><button id="clearBtn" class="small">Xoá hết</button></div>
  <div class="stat-grid" id="inputs"></div>
  <div class="pointbar" id="pointbar"></div>
+</section>
+
+<section class="card">
+ <h2>Chỉ số chính</h2>
+ <div class="quick">
+  <div><span>HP</span><b id="qHp">—</b></div>
+  <div><span>Mana</span><b id="qMana">—</b></div>
+  <div><span>AG</span><b id="qAg">—</b></div>
+  <div><span>Attack Speed</span><b id="qAtk">—</b></div>
+ </div>
 </section>
 
 <section class="card">
@@ -351,6 +366,10 @@ function update() {
 
   // Results
   const vals = CALC[k](d);
+  $('qHp').textContent = fmt(vals.hp);
+  $('qMana').textContent = fmt(vals.mana);
+  $('qAg').textContent = fmt(vals.ag);
+  $('qAtk').textContent = fmt(vals.atkSpeed);
   $('results').innerHTML = '<table>' + ROWS[k].map(([sec, items]) =>
     `<tr class="sect"><th colspan="2">${sec}</th></tr>` +
     items.map(([key, label, formula]) =>
